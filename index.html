@@ -5,40 +5,214 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Warm-Up Game: 2155 vs. Old-School Time-Travel Detective</title>
 <style>
-  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-  .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; max-width: 720px; width: 100%; padding: 28px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4); }
-  .badge { display: inline-block; background: #2563eb; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; letter-spacing: 0.5px; text-transform: uppercase; }
-  h1 { margin: 10px 0 6px; font-size: 24px; color: #38bdf8; }
-  p.sub { color: #cbd5e1; margin-top: 0; font-size: 15px; }
-  .hud { display: flex; justify-content: space-between; background: #0f172a; padding: 12px 18px; border-radius: 10px; margin: 18px 0; font-weight: 600; font-size: 15px; border: 1px solid #334155; }
-  .timer { color: #fbbf24; }
-  .score { color: #34d399; }
-  .clue-box { background: #0f172a; border-left: 4px solid #38bdf8; padding: 18px; border-radius: 0 10px 10px 0; font-size: 17px; line-height: 1.5; margin-bottom: 18px; }
-  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  button.opt { background: #334155; color: #f8fafc; border: 2px solid #475569; border-radius: 10px; padding: 14px 16px; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; transition: all 0.15s; }
-  button.opt:hover:not(:disabled) { background: #3b82f6; border-color: #60a5fa; transform: translateY(-1px); }
-  button.opt.correct { background: #059669; border-color: #34d399; }
-  button.opt.wrong { background: #dc2626; border-color: #f87171; }
-  .feedback { margin-top: 16px; padding: 14px; border-radius: 10px; font-size: 14px; display: none; }
-  .btn-main { background: #2563eb; color: #fff; border: none; padding: 14px 24px; font-size: 16px; font-weight: 700; border-radius: 10px; cursor: pointer; margin-top: 16px; width: 100%; }
-  .btn-main:hover { background: #1d4ed8; }
-  @media (max-width: 600px) { .options { grid-template-columns: 1fr; } }
+  body {
+    font-family: 'Segoe UI', Georgia, serif;
+    background: #2d0811;
+    color: #fffdf7;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .card {
+    background: #4a0e1c;
+    border: 2px solid #d4af37;
+    border-radius: 18px;
+    max-width: 720px;
+    width: 100%;
+    padding: 26px;
+    box-shadow: 0 20px 35px rgba(0,0,0,0.6);
+  }
+  .badge {
+    display: inline-block;
+    background: #d4af37;
+    color: #3d0a16;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 10px 0 4px;
+    font-size: 24px;
+    color: #f7e7ce;
+  }
+  p.sub {
+    color: #f3e5ab;
+    margin-top: 0;
+    font-size: 15px;
+  }
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    background: #2d0811;
+    padding: 12px 18px;
+    border-radius: 12px;
+    margin: 16px 0;
+    font-weight: 700;
+    font-size: 15px;
+    border: 1px solid #b8963e;
+  }
+  .timer { color: #facc15; }
+  .score { color: #f7e7ce; }
+
+  /* Catchy Visual Banner per Question */
+  .visual-stage {
+    background: linear-gradient(135deg, #660018 0%, #3d0a16 100%);
+    border: 2px solid #d4af37;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.4);
+  }
+  .visual-svg {
+    flex-shrink: 0;
+    width: 76px;
+    height: 76px;
+    background: #fffdf7;
+    border-radius: 14px;
+    border: 2px solid #d4af37;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float 2.8s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+  }
+  .visual-caption {
+    flex: 1;
+  }
+  .visual-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #facc15;
+    margin-bottom: 4px;
+  }
+  .visual-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fffdf7;
+    margin: 0;
+  }
+
+  .clue-box {
+    background: #fffdf7;
+    color: #3d141d;
+    border-left: 5px solid #d4af37;
+    padding: 16px 18px;
+    border-radius: 0 12px 12px 0;
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+
+  /* Equal-Height, Brief, Balanced Option Grid */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  button.opt {
+    background: #660018;
+    color: #fffdf7;
+    border: 2px solid #b8963e;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 62px;
+    transition: all 0.15s;
+  }
+  .opt-letter {
+    background: #d4af37;
+    color: #3d0a16;
+    font-weight: 800;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+  button.opt:hover:not(:disabled) {
+    background: #800020;
+    border-color: #facc15;
+    transform: translateY(-2px);
+  }
+  button.opt.correct {
+    background: #1e5631;
+    border-color: #d4af37;
+    color: #fffdf7;
+  }
+  button.opt.wrong {
+    background: #8b1e24;
+    border-color: #fca5a5;
+    opacity: 0.85;
+  }
+  .feedback {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: none;
+  }
+  .btn-main {
+    background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+    color: #2d0811;
+    border: none;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 800;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 16px;
+    width: 100%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .btn-main:hover {
+    background: linear-gradient(135deg, #e5c158 0%, #c9971c 100%);
+  }
+  @media (max-width: 600px) {
+    .options { grid-template-columns: 1fr; }
+    .visual-stage { flex-direction: column; text-align: center; }
+  }
 </style>
 </head>
 <body>
 <div class="card">
   <span class="badge">Grade 6 ELA • Term 3 Week 5 • Lesson 1 Warm-Up</span>
   <h1>🎮 Time-Travel Classroom Detective</h1>
-  <p class="sub">Read each clue from Isaac Asimov’s <em>“The Fun They Had”</em> and unlock the setting, technology, or vocabulary meaning in under 20 seconds!</p>
+  <p class="sub">Inspect each futuristic clue from <em>“The Fun They Had”</em> and solve the mystery in 20 seconds!</p>
 
   <div id="start-screen">
     <div class="clue-box">
-      <strong>How to Play:</strong><br>
-      • You will face <strong>6 quick detective clues</strong> before reading the story.<br>
-      • Beat the <strong>20-second timer</strong> on each clue for bonus points.<br>
-      • Look closely at context clues, futuristic tech vs. old-school details, and character emotions!
+      <strong>Mission Briefing:</strong><br>
+      • Examine <strong>6 visual time-travel clues</strong> from the year 2155.<br>
+      • Beat the <strong>20-second countdown</strong> for speed bonus points.<br>
+      • Use context clues to unlock futuristic tech and vocabulary!
     </div>
-    <button class="btn-main" onclick="startGame()">🚀 Start Warm-Up Challenge</button>
+    <button class="btn-main" onclick="startGame()">🚀 Launch Detective Mission</button>
   </div>
 
   <div id="quiz-screen" style="display:none;">
@@ -47,6 +221,16 @@
       <span class="timer">⏱️ Time: <span id="time-left">20</span>s</span>
       <span class="score">⭐ Score: <span id="score-val">0</span></span>
     </div>
+
+    <!-- Catchy Visual Stage -->
+    <div class="visual-stage">
+      <div class="visual-svg" id="visual-icon"></div>
+      <div class="visual-caption">
+        <div class="visual-tag" id="visual-tag"></div>
+        <h3 class="visual-title" id="visual-title"></h3>
+      </div>
+    </div>
+
     <div class="clue-box" id="question-text"></div>
     <div class="options" id="options-box"></div>
     <div class="feedback" id="feedback-box"></div>
@@ -54,9 +238,9 @@
   </div>
 
   <div id="end-screen" style="display:none; text-align:center;">
-    <h2>🎉 Warm-Up Complete!</h2>
-    <p style="font-size:20px; font-weight:700; color:#34d399;" id="final-score"></p>
-    <p id="final-msg" style="color:#cbd5e1; margin-bottom:20px;"></p>
+    <h2 style="color:#f7e7ce;">🎉 Time-Travel Mission Complete!</h2>
+    <p style="font-size:22px; font-weight:700; color:#d4af37;" id="final-score"></p>
+    <p id="final-msg" style="color:#fffdf7; margin-bottom:20px;"></p>
     <button class="btn-main" onclick="startGame()">🔄 Play Again</button>
   </div>
 </div>
@@ -64,40 +248,130 @@
 <script>
 const questions = [
   {
-    q: "CLUE 1 (Setting): 'On the page headed May 17, 2155, Margie wrote, Today Tommy found a real book with yellow, crinkly pages whose words stood still.' What makes this book surprising to them?",
-    opts: ["They normally read moving words on telebook screens", "They have never learned how to read any words", "Books in 2155 are written in secret alien languages", "Paper books are illegal in their city"],
+    tag: "Artifact #1 • May 17, 2155",
+    title: "The Mystery of the Still Words",
+    svg: `<svg viewBox="0 0 64 64" width="54" height="54">
+      <rect x="10" y="12" width="20" height="40" rx="3" fill="#fdf6e7" stroke="#800020" stroke-width="3"/>
+      <rect x="34" y="12" width="20" height="40" rx="3" fill="#fdf6e7" stroke="#800020" stroke-width="3"/>
+      <line x1="14" y1="20" x2="26" y2="20" stroke="#b8860b" stroke-width="2.5"/>
+      <line x1="14" y1="27" x2="26" y2="27" stroke="#800020" stroke-width="2"/>
+      <line x1="14" y1="34" x2="26" y2="34" stroke="#800020" stroke-width="2"/>
+      <line x1="38" y1="20" x2="50" y2="20" stroke="#b8860b" stroke-width="2.5"/>
+      <line x1="38" y1="27" x2="50" y2="27" stroke="#800020" stroke-width="2"/>
+      <circle cx="48" cy="44" r="9" fill="#d4af37" stroke="#4a0e1c" stroke-width="2"/>
+      <text x="48" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#4a0e1c">?</text>
+    </svg>`,
+    q: "Tommy finds a yellow, crinkly paper book whose printed words stand still. Why does this shock Margie?",
+    opts: [
+      "Her books scroll on screens",
+      "Her city banned all reading",
+      "Her family speaks alien code",
+      "Her school uses stone tablets"
+    ],
     ans: 0,
-    exp: "Correct! In 2155, kids read digital 'telebooks' where words move across a screen, so printed paper feels strange."
+    exp: "Spot on! In 2155, kids read digital 'telebooks' where words move across a screen."
   },
   {
-    q: "CLUE 2 (Context Clues): 'Margie had been doing worse and worse in geography until her mother had shaken her head sorrowfully and sent for the county inspector.' What does 'sorrowfully' mean?",
-    opts: ["Angrily and loudly", "Sadly and with disappointment", "Excitedly and proudly", "Quickly and carelessly"],
+    tag: "Vocabulary Decoder • Clue #2",
+    title: "Reading Mother's Expression",
+    svg: `<svg viewBox="0 0 64 64" width="54" height="54">
+      <circle cx="32" cy="32" r="24" fill="#fdf6e7" stroke="#800020" stroke-width="3"/>
+      <circle cx="24" cy="26" r="2.8" fill="#4a0e1c"/>
+      <circle cx="40" cy="26" r="2.8" fill="#4a0e1c"/>
+      <path d="M22 43 Q32 35 42 43" fill="none" stroke="#800020" stroke-width="3" stroke-linecap="round"/>
+      <path d="M44 31 Q47 36 44 39 Q41 36 44 31 Z" fill="#2563eb"/>
+    </svg>`,
+    q: "Margie failed geography tests until her mother shook her head 'sorrowfully.' What does sorrowfully mean?",
+    opts: [
+      "In a loud, angry voice",
+      "In a sad, disappointed way",
+      "In a proud, excited mood",
+      "In a fast, careless rush"
+    ],
     ans: 1,
-    exp: "Spot on! The suffix '-ful' means 'full of'—her mother shook her head full of sadness/sorrow."
+    exp: "Correct! The suffix '-ful' means 'full of'—she shook her head full of sadness."
   },
   {
-    q: "CLUE 3 (Technology): 'The part Margie hated most was the slot where she had to put homework and test papers written in a punch code.' Who is Margie's teacher?",
-    opts: ["Her grandfather", "A robotic mechanical teacher in her house", "A strict principal at a city school", "A tutor who visits on weekends"],
+    tag: "Tech Scanner • Clue #3",
+    title: "Inside Margie's Schoolroom",
+    svg: `<svg viewBox="0 0 64 64" width="54" height="54">
+      <rect x="12" y="10" width="40" height="32" rx="5" fill="#4a0e1c" stroke="#d4af37" stroke-width="3"/>
+      <rect x="18" y="16" width="28" height="16" rx="2" fill="#fdf6e7"/>
+      <text x="32" y="27" text-anchor="middle" font-size="9" font-weight="bold" fill="#800020">1/2 + 1/4</text>
+      <rect x="20" y="36" width="24" height="3" fill="#d4af37"/>
+      <rect x="24" y="42" width="16" height="8" fill="#800020"/>
+      <rect x="16" y="50" width="32" height="4" rx="2" fill="#d4af37"/>
+    </svg>`,
+    q: "Margie hates putting punch-code homework into a glowing slot every day. Who teaches her lessons?",
+    opts: [
+      "A strict city principal",
+      "A traveling weekend tutor",
+      "A home mechanical robot",
+      "A group of older cousins"
+    ],
+    ans: 2,
+    exp: "Yes! Margie is taught alone in her bedroom by a large mechanical computer."
+  },
+  {
+    tag: "Vocabulary Decoder • Clue #4",
+    title: "Tommy's Know-It-All Look",
+    svg: `<svg viewBox="0 0 64 64" width="54" height="54">
+      <polygon points="32,8 38,20 52,20 41,28 45,41 32,33 19,41 23,28 12,20 26,20" fill="#d4af37" stroke="#800020" stroke-width="2.5"/>
+      <circle cx="32" cy="49" r="9" fill="#800020"/>
+      <path d="M28 49 L32 45 L36 49" fill="none" stroke="#fffdf7" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+    q: "With superior eyes, Tommy says 'loftily' that old schools existed centuries ago. What does loftily mean?",
+    opts: [
+      "In a shy, quiet whisper",
+      "In a proud, superior tone",
+      "In a tired, sleepy voice",
+      "In a nervous, shaky way"
+    ],
     ans: 1,
-    exp: "Yes! Margie is taught at home by a large, black mechanical computer with a screen and punch-code slot."
+    exp: "Great job! 'Superior eyes' is the context clue showing Tommy is acting proud."
   },
   {
-    q: "CLUE 4 (Context Clues): 'Tommy looked at her with very superior eyes... He added loftily, pronouncing the word carefully, Centuries ago.' What does 'loftily' mean?",
-    opts: ["In a shy, quiet whisper", "In a proud, superior way", "In a confused, worried tone", "In a tired, sleepy voice"],
-    ans: 1,
-    exp: "Great detective work! 'With very superior eyes' is the context clue showing Tommy is acting proud and superior."
-  },
-  {
-    q: "CLUE 5 (Context Clues): 'Can I read the book some more with you after school? Maybe, he said, nonchalantly. He walked away whistling.' What does 'nonchalantly' mean?",
-    opts: ["Calmly and casually, as if it's no big deal", "Furious and stomping his feet", "Nervously and shaking with fear", "Loudly shouting at Margie"],
+    tag: "Vocabulary Decoder • Clue #5",
+    title: "Whistling Away Casually",
+    svg: `<svg viewBox="0 0 64 64" width="54" height="54">
+      <circle cx="26" cy="36" r="16" fill="#fdf6e7" stroke="#800020" stroke-width="3"/>
+      <path d="M20 32 Q23 29 26 32" fill="none" stroke="#4a0e1c" stroke-width="2.5"/>
+      <path d="M29 32 Q32 29 35 32" fill="none" stroke="#4a0e1c" stroke-width="2.5"/>
+      <circle cx="29" cy="41" r="2.5" fill="#800020"/>
+      <path d="M44 24 L44 13 L52 11 L52 22" fill="none" stroke="#d4af37" stroke-width="3"/>
+      <circle cx="42" cy="24" r="3" fill="#800020"/>
+      <circle cx="50" cy="22" r="3" fill="#800020"/>
+    </svg>`,
+    q: "Tommy replies 'Maybe, nonchalantly' and walks off whistling. How is Tommy acting?",
+    opts: [
+      "Calm and unconcerned",
+      "Furious and stomping",
+      "Scared and trembling",
+      "Confused and shouting"
+    ],
     ans: 0,
-    exp: "Exactly! Saying 'Maybe' and walking away whistling shows Tommy is acting cool, calm, and unconcerned."
+    exp: "Exactly! Shrugging 'Maybe' and whistling shows he is cool, casual, and unbothered."
   },
   {
-    q: "CLUE 6 (Central Theme): At the end of the story, Margie sits alone in front of her glowing fraction screen, thinking about neighborhood kids laughing and helping each other. What does she realize?",
-    opts: ["Fractions are impossible to learn without a robot", "Old schools were fun because kids and teachers were together", "Tommy should throw the dusty book in the trash", "Her mechanical teacher is her best friend"],
-    ans: 1,
-    exp: "Awesome! Margie realizes that learning together with human teachers and classmates created connection and fun."
+    tag: "Theme Case File • Clue #6",
+    title: "The Fun They Had",
+    svg: `<svg viewBox="0 0 64 64" width="54" height="54">
+      <circle cx="20" cy="24" r="7" fill="#d4af37" stroke="#800020" stroke-width="2.5"/>
+      <circle cx="44" cy="24" r="7" fill="#d4af37" stroke="#800020" stroke-width="2.5"/>
+      <circle cx="32" cy="20" r="8" fill="#800020" stroke="#d4af37" stroke-width="2.5"/>
+      <path d="M12 46 Q20 35 28 46" fill="#800020"/>
+      <path d="M36 46 Q44 35 52 46" fill="#800020"/>
+      <path d="M22 48 Q32 34 42 48" fill="#d4af37" stroke="#4a0e1c" stroke-width="2"/>
+    </svg>`,
+    q: "At the end, Margie pictures kids laughing and helping each other in old schools. What does she realize?",
+    opts: [
+      "Robots teach fractions best",
+      "Paper books belong in trash",
+      "Shared learning brings joy",
+      "Homework should be banned"
+    ],
+    ans: 2,
+    exp: "Bingo! Margie discovers that learning together with real people creates connection and fun."
   }
 ];
 
@@ -121,13 +395,17 @@ function loadQuestion() {
   document.getElementById('next-btn').style.display = 'none';
 
   const q = questions[idx];
+  document.getElementById('visual-icon').innerHTML = q.svg;
+  document.getElementById('visual-tag').textContent = q.tag;
+  document.getElementById('visual-title').textContent = q.title;
   document.getElementById('question-text').textContent = q.q;
+
   const box = document.getElementById('options-box');
   box.innerHTML = '';
   q.opts.forEach((opt, i) => {
     const btn = document.createElement('button');
     btn.className = 'opt';
-    btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+    btn.innerHTML = `<span class="opt-letter">${String.fromCharCode(65 + i)}</span><span>${opt}</span>`;
     btn.onclick = () => selectAnswer(i, btn);
     box.appendChild(btn);
   });
@@ -155,14 +433,16 @@ function selectAnswer(choice, btn) {
     const pts = 100 + timeLeft * 5;
     score += pts;
     document.getElementById('score-val').textContent = score;
-    fb.style.background = '#064e3b';
-    fb.style.border = '1px solid #34d399';
+    fb.style.background = '#1e5631';
+    fb.style.border = '1px solid #d4af37';
+    fb.style.color = '#fffdf7';
     fb.innerHTML = `✅ <strong>+${pts} pts!</strong> ${q.exp}`;
   } else {
     btn.classList.add('wrong');
     buttons[q.ans].classList.add('correct');
-    fb.style.background = '#7f1d1d';
-    fb.style.border = '1px solid #f87171';
+    fb.style.background = '#2d0811';
+    fb.style.border = '1px solid #d4af37';
+    fb.style.color = '#f7e7ce';
     fb.innerHTML = `❌ <strong>Not quite!</strong> ${q.exp}`;
   }
   document.getElementById('next-btn').style.display = 'block';
@@ -175,8 +455,9 @@ function revealTimeout() {
   buttons[q.ans].classList.add('correct');
   const fb = document.getElementById('feedback-box');
   fb.style.display = 'block';
-  fb.style.background = '#78350f';
-  fb.style.border = '1px solid #fbbf24';
+  fb.style.background = '#2d0811';
+  fb.style.border = '1px solid #facc15';
+  fb.style.color = '#f7e7ce';
   fb.innerHTML = `⏱️ <strong>Time's up!</strong> ${q.exp}`;
   document.getElementById('next-btn').style.display = 'block';
 }
