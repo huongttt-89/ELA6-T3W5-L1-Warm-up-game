@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warm-Up Game: 2155 vs. Old-School Time-Travel Detective</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; max-width: 720px; width: 100%; padding: 28px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4); }
+  .badge { display: inline-block; background: #2563eb; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; letter-spacing: 0.5px; text-transform: uppercase; }
+  h1 { margin: 10px 0 6px; font-size: 24px; color: #38bdf8; }
+  p.sub { color: #cbd5e1; margin-top: 0; font-size: 15px; }
+  .hud { display: flex; justify-content: space-between; background: #0f172a; padding: 12px 18px; border-radius: 10px; margin: 18px 0; font-weight: 600; font-size: 15px; border: 1px solid #334155; }
+  .timer { color: #fbbf24; }
+  .score { color: #34d399; }
+  .clue-box { background: #0f172a; border-left: 4px solid #38bdf8; padding: 18px; border-radius: 0 10px 10px 0; font-size: 17px; line-height: 1.5; margin-bottom: 18px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button.opt { background: #334155; color: #f8fafc; border: 2px solid #475569; border-radius: 10px; padding: 14px 16px; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; transition: all 0.15s; }
+  button.opt:hover:not(:disabled) { background: #3b82f6; border-color: #60a5fa; transform: translateY(-1px); }
+  button.opt.correct { background: #059669; border-color: #34d399; }
+  button.opt.wrong { background: #dc2626; border-color: #f87171; }
+  .feedback { margin-top: 16px; padding: 14px; border-radius: 10px; font-size: 14px; display: none; }
+  .btn-main { background: #2563eb; color: #fff; border: none; padding: 14px 24px; font-size: 16px; font-weight: 700; border-radius: 10px; cursor: pointer; margin-top: 16px; width: 100%; }
+  .btn-main:hover { background: #1d4ed8; }
+  @media (max-width: 600px) { .options { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <span class="badge">Grade 6 ELA • Term 3 Week 5 • Lesson 1 Warm-Up</span>
+  <h1>🎮 Time-Travel Classroom Detective</h1>
+  <p class="sub">Read each clue from Isaac Asimov’s <em>“The Fun They Had”</em> and unlock the setting, technology, or vocabulary meaning in under 20 seconds!</p>
+
+  <div id="start-screen">
+    <div class="clue-box">
+      <strong>How to Play:</strong><br>
+      • You will face <strong>6 quick detective clues</strong> before reading the story.<br>
+      • Beat the <strong>20-second timer</strong> on each clue for bonus points.<br>
+      • Look closely at context clues, futuristic tech vs. old-school details, and character emotions!
+    </div>
+    <button class="btn-main" onclick="startGame()">🚀 Start Warm-Up Challenge</button>
+  </div>
+
+  <div id="quiz-screen" style="display:none;">
+    <div class="hud">
+      <span id="q-num">Clue 1 of 6</span>
+      <span class="timer">⏱️ Time: <span id="time-left">20</span>s</span>
+      <span class="score">⭐ Score: <span id="score-val">0</span></span>
+    </div>
+    <div class="clue-box" id="question-text"></div>
+    <div class="options" id="options-box"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <button class="btn-main" id="next-btn" style="display:none;" onclick="nextQuestion()">Next Clue ➔</button>
+  </div>
+
+  <div id="end-screen" style="display:none; text-align:center;">
+    <h2>🎉 Warm-Up Complete!</h2>
+    <p style="font-size:20px; font-weight:700; color:#34d399;" id="final-score"></p>
+    <p id="final-msg" style="color:#cbd5e1; margin-bottom:20px;"></p>
+    <button class="btn-main" onclick="startGame()">🔄 Play Again</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "CLUE 1 (Setting): 'On the page headed May 17, 2155, Margie wrote, Today Tommy found a real book with yellow, crinkly pages whose words stood still.' What makes this book surprising to them?",
+    opts: ["They normally read moving words on telebook screens", "They have never learned how to read any words", "Books in 2155 are written in secret alien languages", "Paper books are illegal in their city"],
+    ans: 0,
+    exp: "Correct! In 2155, kids read digital 'telebooks' where words move across a screen, so printed paper feels strange."
+  },
+  {
+    q: "CLUE 2 (Context Clues): 'Margie had been doing worse and worse in geography until her mother had shaken her head sorrowfully and sent for the county inspector.' What does 'sorrowfully' mean?",
+    opts: ["Angrily and loudly", "Sadly and with disappointment", "Excitedly and proudly", "Quickly and carelessly"],
+    ans: 1,
+    exp: "Spot on! The suffix '-ful' means 'full of'—her mother shook her head full of sadness/sorrow."
+  },
+  {
+    q: "CLUE 3 (Technology): 'The part Margie hated most was the slot where she had to put homework and test papers written in a punch code.' Who is Margie's teacher?",
+    opts: ["Her grandfather", "A robotic mechanical teacher in her house", "A strict principal at a city school", "A tutor who visits on weekends"],
+    ans: 1,
+    exp: "Yes! Margie is taught at home by a large, black mechanical computer with a screen and punch-code slot."
+  },
+  {
+    q: "CLUE 4 (Context Clues): 'Tommy looked at her with very superior eyes... He added loftily, pronouncing the word carefully, Centuries ago.' What does 'loftily' mean?",
+    opts: ["In a shy, quiet whisper", "In a proud, superior way", "In a confused, worried tone", "In a tired, sleepy voice"],
+    ans: 1,
+    exp: "Great detective work! 'With very superior eyes' is the context clue showing Tommy is acting proud and superior."
+  },
+  {
+    q: "CLUE 5 (Context Clues): 'Can I read the book some more with you after school? Maybe, he said, nonchalantly. He walked away whistling.' What does 'nonchalantly' mean?",
+    opts: ["Calmly and casually, as if it's no big deal", "Furious and stomping his feet", "Nervously and shaking with fear", "Loudly shouting at Margie"],
+    ans: 0,
+    exp: "Exactly! Saying 'Maybe' and walking away whistling shows Tommy is acting cool, calm, and unconcerned."
+  },
+  {
+    q: "CLUE 6 (Central Theme): At the end of the story, Margie sits alone in front of her glowing fraction screen, thinking about neighborhood kids laughing and helping each other. What does she realize?",
+    opts: ["Fractions are impossible to learn without a robot", "Old schools were fun because kids and teachers were together", "Tommy should throw the dusty book in the trash", "Her mechanical teacher is her best friend"],
+    ans: 1,
+    exp: "Awesome! Margie realizes that learning together with human teachers and classmates created connection and fun."
+  }
+];
+
+let idx = 0, score = 0, timeLeft = 20, timerId = null;
+
+function startGame() {
+  idx = 0; score = 0;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  loadQuestion();
+}
+
+function loadQuestion() {
+  clearInterval(timerId);
+  timeLeft = 20;
+  document.getElementById('q-num').textContent = `Clue ${idx + 1} of ${questions.length}`;
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('time-left').textContent = timeLeft;
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const q = questions[idx];
+  document.getElementById('question-text').textContent = q.q;
+  const box = document.getElementById('options-box');
+  box.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+    btn.onclick = () => selectAnswer(i, btn);
+    box.appendChild(btn);
+  });
+
+  timerId = setInterval(() => {
+    timeLeft--;
+    document.getElementById('time-left').textContent = timeLeft;
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      revealTimeout();
+    }
+  }, 1000);
+}
+
+function selectAnswer(choice, btn) {
+  clearInterval(timerId);
+  const q = questions[idx];
+  const buttons = document.querySelectorAll('button.opt');
+  buttons.forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'block';
+
+  if (choice === q.ans) {
+    btn.classList.add('correct');
+    const pts = 100 + timeLeft * 5;
+    score += pts;
+    document.getElementById('score-val').textContent = score;
+    fb.style.background = '#064e3b';
+    fb.style.border = '1px solid #34d399';
+    fb.innerHTML = `✅ <strong>+${pts} pts!</strong> ${q.exp}`;
+  } else {
+    btn.classList.add('wrong');
+    buttons[q.ans].classList.add('correct');
+    fb.style.background = '#7f1d1d';
+    fb.style.border = '1px solid #f87171';
+    fb.innerHTML = `❌ <strong>Not quite!</strong> ${q.exp}`;
+  }
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function revealTimeout() {
+  const q = questions[idx];
+  const buttons = document.querySelectorAll('button.opt');
+  buttons.forEach(b => b.disabled = true);
+  buttons[q.ans].classList.add('correct');
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'block';
+  fb.style.background = '#78350f';
+  fb.style.border = '1px solid #fbbf24';
+  fb.innerHTML = `⏱️ <strong>Time's up!</strong> ${q.exp}`;
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx < questions.length) {
+    loadQuestion();
+  } else {
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('end-screen').style.display = 'block';
+    document.getElementById('final-score').textContent = `Final Score: ${score} Points`;
+    document.getElementById('final-msg').textContent = score >= 800
+      ? "Master Time-Travel Detective! Return to Canvas and click Next to begin the PPT Lesson."
+      : "Great warm-up! You're ready to dive into 'The Fun They Had'. Return to Canvas and click Next.";
+  }
+}
+</script>
+</body>
+</html>
